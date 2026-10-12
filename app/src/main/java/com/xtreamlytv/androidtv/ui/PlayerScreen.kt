@@ -263,7 +263,7 @@ fun PlayerScreen(
                 }
                 when (event.key) {
                     Key.DirectionCenter, Key.Enter, Key.MediaPlayPause -> { togglePlayback(); true }
-                    Key.DirectionLeft -> { player.seekTo((player.currentPosition - 30_000L).coerceAtLeast(0L)); showControls(); true }
+                    Key.DirectionLeft -> { player.seekTo((player.currentPosition - 10_000L).coerceAtLeast(0L)); showControls(); true }
                     Key.DirectionRight -> { player.seekTo(player.currentPosition + 30_000L); showControls(); true }
                     Key.DirectionUp -> { onPrevious(); true }
                     Key.DirectionDown -> { onNext(); true }
@@ -299,8 +299,8 @@ fun PlayerScreen(
                                 player.seekTo(player.currentPosition + 30_000L)
                                 seekFeedback = "⏩ +30s"
                             } else {
-                                player.seekTo((player.currentPosition - 30_000L).coerceAtLeast(0L))
-                                seekFeedback = "⏪ -30s"
+                                player.seekTo((player.currentPosition - 10_000L).coerceAtLeast(0L))
+                                seekFeedback = "⏪ -10s"
                             }
                             showControls()
                         },
@@ -327,7 +327,7 @@ fun PlayerScreen(
                 playing = playing,
                 position = position,
                 duration = duration,
-                onSeekBack = { player.seekTo((player.currentPosition - 30_000L).coerceAtLeast(0L)); showControls() },
+                onSeekBack = { player.seekTo((player.currentPosition - 10_000L).coerceAtLeast(0L)); showControls() },
                 onTogglePlay = { togglePlayback() },
                 onSeekForward = { player.seekTo(player.currentPosition + 30_000L); showControls() },
                 onToggleFavorite = { onToggleFavorite(); showControls() },
@@ -542,7 +542,7 @@ private fun PlayerControls(
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("← 30s", color = colors.muted, fontSize = 9.sp, modifier = Modifier.clickable { onSeekBack() }.padding(6.dp))
+            Text("← 10s", color = colors.muted, fontSize = 9.sp, modifier = Modifier.clickable { onSeekBack() }.padding(6.dp))
             Text(if (playing) "OK Pause" else "OK Play", color = colors.text, fontSize = 10.sp, modifier = Modifier.clickable { onTogglePlay() }.padding(6.dp))
             Text("30s →", color = colors.muted, fontSize = 9.sp, modifier = Modifier.clickable { onSeekForward() }.padding(6.dp))
             Text("MENU ${if (favorite) "Unfavorite" else "Favorite"}", color = colors.muted, fontSize = 9.sp, modifier = Modifier.clickable { onToggleFavorite() }.padding(6.dp))
