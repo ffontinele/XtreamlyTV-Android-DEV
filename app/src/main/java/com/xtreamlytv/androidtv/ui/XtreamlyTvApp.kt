@@ -246,7 +246,7 @@ private fun Topbar(title: String, state: AppUiState) {
             Box(Modifier.size(7.dp).background(colors.accent, CircleShape))
             Spacer(Modifier.width(8.dp))
             Text(
-                (state.credentials?.name?.takeIf { it.isNotBlank() }?.let { "${it.take(24)} · " } ?: "") + provider.status.ifBlank { "Connected" },
+                (state.credentials?.name?.takeIf { it.isNotBlank() }?.let { "${it.take(24)} · " } ?: "") + provider.status.ifBlank { "Connected" } + " · exp " + formatExpiration(provider.expiration),
                 color = colors.muted,
                 fontSize = 10.sp,
                 maxLines = 1,

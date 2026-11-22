@@ -150,7 +150,7 @@ fun StableFavoritesScreen(
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            Box(Modifier.weight(1f)) { StableFavoriteGrid(selected, state, viewModel) }
+            StableFavoriteGrid(selected, state, viewModel, Modifier.weight(1f))
         }
     }
 }
@@ -160,6 +160,7 @@ private fun StableFavoriteGrid(
     group: StableFavoriteGroup,
     state: AppUiState,
     viewModel: AppViewModel,
+    modifier: Modifier = Modifier,
 ) {
     val scope = favoriteFocusScope(group.id)
     val focusRequest = state.focusRequest?.takeIf { it.scope == scope }
@@ -188,30 +189,24 @@ private fun StableFavoriteGrid(
         if (focusedIndex >= 0) gridState.ensureFocusedRowVisible(focusedIndex, columns)
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val visibleRows = 2
-        val gap = 9.dp
-        val topPadding = 2.dp
-        val bottomPadding = 12.dp
-        val density = LocalDensity.current
-        val cardHeight = with(density) {
-            val availablePx = (maxHeight - topPadding - bottomPadding - gap * (visibleRows - 1)).roundToPx()
-            (availablePx / visibleRows).toDp()
-        }
+    val gap = 9.dp
+    val topPadding = 2.dp
+    val bottomPadding = 12.dp
+    val cardHeight = 180.dp
 
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
-            state = gridState,
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(gap),
-            verticalArrangement = Arrangement.spacedBy(gap),
-            contentPadding = PaddingValues(
-                start = 2.dp,
-                end = 2.dp,
-                top = topPadding,
-                bottom = bottomPadding,
-            ),
-        ) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(columns),
+        state = gridState,
+        modifier = modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalArrangement = Arrangement.spacedBy(gap),
+        contentPadding = PaddingValues(
+            start = 2.dp,
+            end = 2.dp,
+            top = topPadding,
+            bottom = bottomPadding,
+        ),
+    ) {
             itemsIndexed(group.items, key = { _, item -> itemKey(item) }) { index, item ->
                 if (item.type == ContentType.LIVE) {
                     LiveItemCard(
