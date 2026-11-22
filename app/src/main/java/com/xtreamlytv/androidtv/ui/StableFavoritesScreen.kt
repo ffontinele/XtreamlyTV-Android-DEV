@@ -150,7 +150,7 @@ fun StableFavoritesScreen(
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            StableFavoriteGrid(selected, state, viewModel)
+            Box(Modifier.weight(1f)) { StableFavoriteGrid(selected, state, viewModel) }
         }
     }
 }

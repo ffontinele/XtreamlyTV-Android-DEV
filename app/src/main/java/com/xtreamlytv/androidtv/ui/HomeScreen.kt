@@ -57,6 +57,8 @@ fun HomeScreen(state: AppUiState, viewModel: AppViewModel) {
                     type = ContentType.SERIES,
                     name = item.parentSeriesName,
                     imageUrl = item.parentSeriesImageUrl ?: item.imageUrl,
+                    providerId = item.providerId,
+                    providerName = item.providerName,
                 )
             } else item
         }
