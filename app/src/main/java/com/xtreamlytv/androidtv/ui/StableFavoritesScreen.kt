@@ -238,7 +238,6 @@ private fun StableFavoriteGrid(
             }
         }
     }
-}
 
 /** Explicit D-pad reorder/edit workspace used instead of long-press gestures. */
 @Composable
