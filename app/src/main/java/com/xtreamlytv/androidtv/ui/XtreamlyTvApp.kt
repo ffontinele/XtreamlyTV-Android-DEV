@@ -52,6 +52,15 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
 
+private fun formatExpiration(expDate: String?): String {
+    if (expDate.isNullOrBlank()) return "ilimitada"
+    return try {
+        val ts = expDate.toLongOrNull() ?: return expDate
+        val ms = if (ts < 10000000000L) ts * 1000L else ts
+        SimpleDateFormat("dd/MM/yy").format(Date(ms))
+    } catch (e: Exception) { expDate }
+}
+
 @Composable
 fun XtreamlyTvApp(
     viewModel: AppViewModel = viewModel(),
@@ -232,15 +241,6 @@ private fun SidebarItem(icon: String, label: String, active: Boolean, onClick: (
 }
 
 @Composable
-private fun formatExpiration(expDate: String?): String {
-    if (expDate.isNullOrBlank()) return "ilimitada"
-    return try {
-        val ts = expDate.toLongOrNull() ?: return expDate
-        val ms = if (ts < 10000000000L) ts * 1000L else ts
-        SimpleDateFormat("dd/MM/yy").format(Date(ms))
-    } catch (e: Exception) { expDate }
-}
-
 private fun Topbar(title: String, state: AppUiState) {
     val colors = palette()
     Row(Modifier.fillMaxWidth().height(37.dp), verticalAlignment = Alignment.CenterVertically) {
