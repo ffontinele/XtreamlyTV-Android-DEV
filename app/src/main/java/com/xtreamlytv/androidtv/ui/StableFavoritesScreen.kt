@@ -213,16 +213,33 @@ private fun StableFavoriteGrid(
             ),
         ) {
             itemsIndexed(group.items, key = { _, item -> itemKey(item) }) { index, item ->
-                StableFavoriteItemCard(
-                    item = item,
-                    onClick = { viewModel.activate(item) },
-                    modifier = Modifier.fillMaxWidth().height(cardHeight),
-                    focusRequester = if (focusRequest != null && index == targetIndex) focusRequester else null,
-                    onFocused = {
-                        focusedIndex = index
-                        viewModel.rememberFocusedItem(AREA_FAVORITES, scope, itemKey(item))
-                    },
-                )
+                if (item.type == ContentType.LIVE) {
+                    LiveItemCard(
+                        item = item,
+                        favorite = true,
+                        onClick = { viewModel.activate(item) },
+                        modifier = Modifier.fillMaxWidth().height(cardHeight),
+                        focusRequester = if (focusRequest != null && index == targetIndex) focusRequester else null,
+                        onFocused = {
+                            focusedIndex = index
+                            viewModel.rememberFocusedItem(AREA_FAVORITES, scope, itemKey(item))
+                        },
+                        providerLabel = item.providerName,
+                    )
+                } else {
+                    PosterItemCard(
+                        item = item,
+                        favorite = true,
+                        onClick = { viewModel.activate(item) },
+                        modifier = Modifier.fillMaxWidth().height(cardHeight),
+                        focusRequester = if (focusRequest != null && index == targetIndex) focusRequester else null,
+                        onFocused = {
+                            focusedIndex = index
+                            viewModel.rememberFocusedItem(AREA_FAVORITES, scope, itemKey(item))
+                        },
+                        providerLabel = item.providerName,
+                    )
+                }
             }
         }
     }
