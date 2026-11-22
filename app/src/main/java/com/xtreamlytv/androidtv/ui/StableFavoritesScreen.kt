@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -71,7 +73,7 @@ fun StableFavoritesScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -147,10 +149,10 @@ fun StableFavoritesScreen(
         if (selected == null || selected.items.isEmpty()) {
             StableEmptyFavorites(
                 hasFavorites = state.favorites.isNotEmpty(),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxWidth().height(320.dp),
             )
         } else {
-            StableFavoriteGrid(selected, state, viewModel, Modifier.weight(1f))
+            StableFavoriteGrid(selected, state, viewModel, Modifier.fillMaxWidth())
         }
     }
 }
@@ -172,72 +174,48 @@ private fun StableFavoriteGrid(
             else -> 0
         }
     }
-    val gridState = rememberLazyGridState()
     val focusRequester = remember(scope, focusRequest?.itemKey, focusRequest?.firstItem) { FocusRequester() }
-    var focusedIndex by remember(scope) { mutableIntStateOf(-1) }
     val columns = 4
-
-    LaunchedEffect(focusRequest, targetIndex) {
-        if (focusRequest != null && targetIndex in group.items.indices) {
-            gridState.scrollToItem(gridRowStart(targetIndex, columns))
-            delay(48L)
-            runCatching { focusRequester.requestFocus() }
-            viewModel.consumeFocusRequest(scope)
-        }
-    }
-    LaunchedEffect(focusedIndex) {
-        if (focusedIndex >= 0) gridState.ensureFocusedRowVisible(focusedIndex, columns)
-    }
-
     val gap = 9.dp
-    val topPadding = 2.dp
-    val bottomPadding = 12.dp
     val cardHeight = 180.dp
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
-        state = gridState,
-        modifier = modifier.fillMaxSize(),
-        horizontalArrangement = Arrangement.spacedBy(gap),
+    Column(
+        modifier.padding(start = 2.dp, end = 2.dp, top = 2.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(gap),
-        contentPadding = PaddingValues(
-            start = 2.dp,
-            end = 2.dp,
-            top = topPadding,
-            bottom = bottomPadding,
-        ),
     ) {
-            itemsIndexed(group.items, key = { _, item -> itemKey(item) }) { index, item ->
-                if (item.type == ContentType.LIVE) {
-                    LiveItemCard(
-                        item = item,
-                        favorite = true,
-                        onClick = { viewModel.activate(item) },
-                        modifier = Modifier.fillMaxWidth().height(cardHeight),
-                        focusRequester = if (focusRequest != null && index == targetIndex) focusRequester else null,
-                        onFocused = {
-                            focusedIndex = index
-                            viewModel.rememberFocusedItem(AREA_FAVORITES, scope, itemKey(item))
-                        },
-                        providerLabel = item.providerName,
-                    )
-                } else {
-                    PosterItemCard(
-                        item = item,
-                        favorite = true,
-                        onClick = { viewModel.activate(item) },
-                        modifier = Modifier.fillMaxWidth().height(cardHeight),
-                        focusRequester = if (focusRequest != null && index == targetIndex) focusRequester else null,
-                        onFocused = {
-                            focusedIndex = index
-                            viewModel.rememberFocusedItem(AREA_FAVORITES, scope, itemKey(item))
-                        },
-                        providerLabel = item.providerName,
-                    )
+        group.items.chunked(columns).forEachIndexed { rowIndex, rowItems ->
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                for (slot in 0 until columns) {
+                    val index = rowIndex * columns + slot
+                    val item = rowItems.getOrNull(slot)
+                    if (item == null) {
+                        Spacer(Modifier.weight(1f))
+                    } else if (item.type == ContentType.LIVE) {
+                        LiveItemCard(
+                            item = item,
+                            favorite = true,
+                            onClick = { viewModel.activate(item) },
+                            modifier = Modifier.weight(1f).height(cardHeight),
+                            focusRequester = if (focusRequest != null && index == targetIndex) focusRequester else null,
+                            onFocused = { viewModel.rememberFocusedItem(AREA_FAVORITES, scope, itemKey(item)) },
+                            providerLabel = item.providerName,
+                        )
+                    } else {
+                        PosterItemCard(
+                            item = item,
+                            favorite = true,
+                            onClick = { viewModel.activate(item) },
+                            modifier = Modifier.weight(1f).height(cardHeight),
+                            focusRequester = if (focusRequest != null && index == targetIndex) focusRequester else null,
+                            onFocused = { viewModel.rememberFocusedItem(AREA_FAVORITES, scope, itemKey(item)) },
+                            providerLabel = item.providerName,
+                        )
+                    }
                 }
             }
         }
     }
+}
 
 /** Explicit D-pad reorder/edit workspace used instead of long-press gestures. */
 @Composable
