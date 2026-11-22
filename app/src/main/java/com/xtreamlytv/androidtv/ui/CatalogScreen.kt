@@ -63,8 +63,8 @@ private suspend fun requestFocusAfterComposition(requester: FocusRequester) {
 @Composable
 fun CatalogScreen(type: ContentType, state: AppUiState, viewModel: AppViewModel) {
     val selected = state.selectedCategories[type]
-    val query = state.searchQuery.trim()
-    val filtered = if (query.isBlank()) state.items else state.items.filter { it.name.contains(query, ignoreCase = true) }
+    val query = foldText(state.searchQuery.trim())
+    val filtered = if (query.isBlank()) state.items else state.items.filter { it.searchText().contains(query) }
     val categories = state.categories[type].orEmpty()
     val scope = selected?.let { catalogFocusScope(type, it.id) }
     val focusRequest = state.focusRequest?.takeIf { it.scope == scope }

@@ -144,6 +144,8 @@ class XtreamClient(
             episode = obj.primitive("episode_num")?.intOrNull,
             channelNumber = obj.string("num").ifBlank { obj.string("channel_number") }.nullIfBlank(),
             genre = obj.string("genre").nullIfBlank(),
+            cast = obj.string("cast").nullIfBlank(),
+            director = obj.string("director").nullIfBlank(),
             releaseDate = obj.string("releaseDate").ifBlank { obj.string("release_date") }.nullIfBlank(),
         )
     }
