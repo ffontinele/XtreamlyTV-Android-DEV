@@ -41,16 +41,10 @@ jobs:
           mkdir -p dist-apk
           cp app/build/outputs/apk/debug/app-debug.apk dist-apk/XtreamlyTV_DEV.apk
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: XtreamlyTV-DEV-APK
-          path: dist-apk/XtreamlyTV_DEV.apk
-
-      - name: Create Release (on tag)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist-apk/XtreamlyTV_DEV.apk
-          name: Release ${{ github.ref_name }}
-          generate_release_notes: true
+      - name: Publish APK to rolling Release (immune to artifact quota)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view dev-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create dev-latest --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "DEV latest (rolling)" --notes "Build automatico mais recente do DEV. Baixe XtreamlyTV_DEV.apk abaixo."
+          gh release upload dev-latest dist-apk/XtreamlyTV_DEV.apk --clobber --repo "$GITHUB_REPOSITORY"
