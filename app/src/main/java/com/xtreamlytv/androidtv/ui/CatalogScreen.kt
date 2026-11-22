@@ -165,6 +165,10 @@ fun CatalogScreen(type: ContentType, state: AppUiState, viewModel: AppViewModel)
                 else -> CatalogGrid(
                     type = type,
                     catalogItems = filtered,
+                    categoryLabelFor = { item ->
+                        val isAll = selected == null || selected.id == "all" || selected.name.equals("ALL", ignoreCase = true)
+                        if (isAll) categories.firstOrNull { it.id == item.categoryId }?.name else null
+                    },
                     state = state,
                     viewModel = viewModel,
                     scope = scope.orEmpty(),
@@ -320,6 +324,7 @@ private fun CatalogGrid(
     firstCardFocus: FocusRequester,
     onMoveLeftToCategories: () -> Unit,
     gridState: androidx.compose.foundation.lazy.grid.LazyGridState,
+    categoryLabelFor: ((CatalogItem) -> String?)? = null,
 ) {
     val columns = if (type == ContentType.LIVE) 4 else 5
     val targetIndex = remember(catalogItems, focusRequest) {
@@ -416,6 +421,7 @@ private fun CatalogGrid(
                         cardHeight = cardHeight,
                         focusRequester = requester,
                         onFocused = onFocused,
+                        categoryLabel = categoryLabelFor?.invoke(item),
                     )
                 } else {
                     PosterItemCard(
@@ -426,6 +432,7 @@ private fun CatalogGrid(
                         cardHeight = cardHeight,
                         focusRequester = requester,
                         onFocused = onFocused,
+                        categoryLabel = categoryLabelFor?.invoke(item),
                     )
                 }
             }

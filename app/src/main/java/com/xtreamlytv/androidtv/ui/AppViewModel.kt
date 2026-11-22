@@ -632,6 +632,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun urlCandidatesFor(item: CatalogItem): List<String> {
         m3uChannels[item.id]?.let { return listOf(it.url) }
+        val cred = credentialsFor(item)
+        if (cred != null) return StreamUrlBuilder.candidates(cred, item, _state.value.settings.streamFormat)
         val api = client ?: return emptyList()
         return api.streamCandidates(item, _state.value.settings.streamFormat)
     }
@@ -667,7 +669,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val nextFavorites = if (exists) {
             current.favorites.filterNot { itemKey(it) == key }
         } else {
-            (listOf(item) + current.favorites.filterNot { itemKey(it) == key }).take(250)
+            (listOf(stampProvider(item)) + current.favorites.filterNot { itemKey(it) == key }).take(250)
         }
         val nextGroups = if (exists) {
             current.favoriteGroups.map { group ->
@@ -1312,8 +1314,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         else -> listOf(item)
     }
 
+    private fun stampProvider(item: CatalogItem): CatalogItem {
+        val cred = _state.value.credentials ?: return item
+        return item.copy(providerId = cred.id, providerName = cred.name)
+    }
+
+    private fun credentialsFor(item: CatalogItem): Credentials? {
+        val pid = item.providerId ?: return null
+        val active = _state.value.credentials
+        if (active != null && active.id == pid) return active
+        return credentialsStore.loadAll().firstOrNull { it.id == pid }
+    }
+
     private fun addRecent(item: CatalogItem) {
-        val next = (listOf(item) + _state.value.recent.filterNot { itemKey(it) == itemKey(item) }).take(40)
+        val next = (listOf(stampProvider(item)) + _state.value.recent.filterNot { itemKey(it) == itemKey(item) }).take(40)
         _state.update { it.copy(recent = next) }
         viewModelScope.launch(Dispatchers.IO) { localStateStore.saveRecent(next) }
     }

@@ -358,6 +358,8 @@ fun LiveItemCard(
     cardHeight: Dp = 76.dp,
     focusRequester: FocusRequester? = null,
     onFocused: (() -> Unit)? = null,
+    providerLabel: String? = null,
+    categoryLabel: String? = null,
 ) {
     val colors = palette()
     TvSurface(
@@ -403,6 +405,8 @@ fun PosterItemCard(
     cardHeight: Dp = 188.dp,
     focusRequester: FocusRequester? = null,
     onFocused: (() -> Unit)? = null,
+    providerLabel: String? = null,
+    categoryLabel: String? = null,
 ) {
     val colors = palette()
     TvSurface(
@@ -413,6 +417,12 @@ fun PosterItemCard(
     ) {
         Box(Modifier.fillMaxSize()) {
             Artwork(item = item, modifier = Modifier.fillMaxSize(), live = false)
+            val badge = categoryLabel ?: providerLabel
+            if (badge != null) {
+                Box(modifier = Modifier.align(Alignment.TopStart).padding(6.dp).background(Color(0xE600897B), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                    Text(badge, color = Color.White, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
             Box(
                 Modifier
                     .align(Alignment.BottomCenter)

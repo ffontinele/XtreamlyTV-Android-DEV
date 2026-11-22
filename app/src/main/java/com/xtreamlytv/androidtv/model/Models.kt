@@ -63,6 +63,8 @@ data class CatalogItem(
     val parentSeriesImageUrl: String? = null,
     val cast: String? = null,
     val director: String? = null,
+    val providerId: String? = null,
+    val providerName: String? = null,
 )
 
 data class FavoriteGroup(

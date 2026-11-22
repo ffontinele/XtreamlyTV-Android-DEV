@@ -373,6 +373,7 @@ private fun ContentRail(
                     Modifier.width(154.dp),
                     focusRequester = requester,
                     onFocused = onFocused,
+                    providerLabel = item.providerName,
                 )
             } else {
                 PosterItemCard(
@@ -382,6 +383,7 @@ private fun ContentRail(
                     Modifier.width(104.dp),
                     focusRequester = requester,
                     onFocused = onFocused,
+                    providerLabel = item.providerName,
                 )
             }
         }
