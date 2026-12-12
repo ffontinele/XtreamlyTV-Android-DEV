@@ -22,8 +22,8 @@ android {
         applicationId = "com.github.xtreamlytv.androidtv.dev"
         minSdk = 23
         targetSdk = 36
-        versionCode = 1804
-        versionName = "1.8.4"
+        versionCode = 1805
+        versionName = "1.8.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

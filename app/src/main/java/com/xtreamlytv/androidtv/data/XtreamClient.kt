@@ -17,6 +17,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
@@ -104,8 +105,16 @@ class XtreamClient(
             .addQueryParameter("password", credentials.password)
         if (!action.isNullOrBlank()) builder.addQueryParameter("action", action)
         extras.forEach { (key, value) -> builder.addQueryParameter(key, value) }
-        val request = Request.Builder().url(builder.build()).get().build()
-        http.newCall(request).execute().use { response ->
+        val builtUrl = builder.build()
+        val response = try {
+            http.newCall(Request.Builder().url(builtUrl).get().build()).execute()
+        } catch (e: Exception) {
+            val msg = e.message.orEmpty()
+            if (builtUrl.scheme == "https" && (msg.contains("TLS", true) || msg.contains("SSL", true) || msg.contains("parse", true))) {
+                http.newCall(Request.Builder().url(builtUrl.newBuilder().scheme("http").build()).get().build()).execute()
+            } else throw e
+        }
+        response.use { response ->
             if (!response.isSuccessful) error("Provider returned HTTP ${response.code}.")
             val body = response.body?.string().orEmpty()
             val element = runCatching { json.parseToJsonElement(body) }
@@ -178,6 +187,7 @@ class XtreamClient(
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
+            .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.COMPATIBLE_TLS, ConnectionSpec.CLEARTEXT))
             .build()
     }
 }
