@@ -22,6 +22,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: true
+          cache-disabled: true  # desabilita cache Gradle -> nao consome Actions Storage
 
       - uses: android-actions/setup-android@v4
 
